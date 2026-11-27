@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1257d6" />
+  <title>PipsPower — Finance, News & Learning</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="PipsPower home"><span class="brand-mark">P</span><span>PipsPower</span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav id="sideNav">
+        <button class="nav-item active" data-page="home"><span>⌂</span> Home</button>
+        <button class="nav-item" data-page="news"><span>▤</span> Financial News</button>
+        <button class="nav-item" data-page="markets"><span>⌁</span> Markets</button>
+        <button class="nav-item" data-page="learn"><span>▣</span> Learn</button>
+        <button class="nav-item" data-page="community"><span>◎</span> Community</button>
+        <button class="nav-item" data-page="profile"><span>♙</span> Profile</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="free-note"><b>Free to learn.</b><br><span>Building financial knowledge together.</span></div>
+        <div class="user-mini"><div class="avatar">G</div><div><b>Guest account</b><small>Preview mode</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-brand" data-page="home"><span class="brand-mark">P</span> PipsPower</button>
+        <div class="breadcrumb" id="breadcrumb">Home <span>/</span> Overview</div>
+        <div class="top-actions">
+          <span class="market-status"><i></i> Preview mode</span>
+          <button class="icon-btn" aria-label="Notifications" title="Notifications">♧</button>
+          <button class="avatar small" data-page="profile" aria-label="Profile">G</button>
+        </div>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="welcome-row">
+          <div><p class="eyebrow">YOUR FINANCIAL KNOWLEDGE HUB</p><h1>See the bigger picture.</h1><p class="muted">Understand markets, follow financial stories and build your knowledge — all in one place.</p></div>
+          <div class="welcome-chip"><span>✦</span> Learn. Understand. Grow.</div>
+        </div>
+        <div class="hero-grid">
+          <article class="hero-card">
+            <div class="hero-copy"><span class="pill light">PIPSPOWER</span><h2>Make better sense<br>of the financial world.</h2><p>Explore financial news, market concepts and practical lessons designed to help you learn with confidence.</p><button class="button white" data-page="learn">Explore learning <b>→</b></button></div>
+            <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="chart-card"><div class="chart-top"><span>MARKET SNAPSHOT</span><b>↗</b></div><div class="chart-line"><svg viewBox="0 0 250 95" preserveAspectRatio="none"><path d="M0 72 C20 65 25 35 48 49 S76 77 95 50 S126 23 145 39 S172 66 190 35 S220 25 250 8" fill="none" stroke="#75a8ff" stroke-width="3" stroke-linecap="round"/><path d="M0 72 C20 65 25 35 48 49 S76 77 95 50 S126 23 145 39 S172 66 190 35 S220 25 250 8 L250 95 L0 95Z" fill="url(#fade)"/><defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#75a8ff" stop-opacity=".25"/><stop offset="1" stop-color="#75a8ff" stop-opacity="0"/></linearGradient></defs></svg></div><div class="chart-foot"><span>Financial literacy</span><strong>↑ Growing</strong></div></div></div>
+          </article>
+          <article class="quote-card"><span class="quote-icon">“</span><h3>Knowledge is your first investment.</h3><p>Start by understanding how money and markets work.</p><button class="text-button" data-page="learn">Start learning <b>→</b></button></article>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">EXPLORE PIPSPOWER</p><h2>Your finance workspace</h2></div><span class="muted tiny">A growing platform</span></div>
+        <div class="feature-grid">
+          <button class="feature-card" data-page="news"><span class="feature-icon blue">▤</span><b>Financial News</b><small>Follow business and economy stories.</small><span class="feature-arrow">→</span></button>
+          <button class="feature-card" data-page="markets"><span class="feature-icon violet">⌁</span><b>Markets</b><small>Learn about currencies and assets.</small><span class="feature-arrow">→</span></button>
+          <button class="feature-card" data-page="learn"><span class="feature-icon green">▣</span><b>Learn</b><small>Build your financial knowledge.</small><span class="feature-arrow">→</span></button>
+          <button class="feature-card" data-page="community"><span class="feature-icon orange">◎</span><b>Community</b><small>Share ideas and learn together.</small><span class="feature-arrow">→</span></button>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">EDITORIAL PREVIEW</p><h2>Stories to explore</h2></div><button class="text-button" data-page="news">View all →</button></div>
+        <div class="story-grid">
+          <article class="story-card"><div class="story-art art-blue"><span>GLOBAL<br>ECONOMY</span><b>↗</b></div><div class="story-content"><span class="category">ECONOMY · SAMPLE</span><h3>What causes a currency to become stronger or weaker?</h3><p>A beginner-friendly guide to exchange rates and the forces that move them.</p><button class="text-button" data-page="learn">Explore topic →</button></div></article>
+          <article class="story-card"><div class="story-art art-purple"><span>MARKET<br>INSIGHTS</span><b>◒</b></div><div class="story-content"><span class="category">MARKETS · SAMPLE</span><h3>Why do investors pay attention to interest rates?</h3><p>Understand why central bank decisions matter across financial markets.</p><button class="text-button" data-page="learn">Explore topic →</button></div></article>
+          <article class="story-card"><div class="story-art art-green"><span>FINANCIAL<br>LITERACY</span><b>＋</b></div><div class="story-content"><span class="category">EDUCATION · SAMPLE</span><h3>Five money concepts everyone should understand</h3><p>Build a stronger foundation before making financial decisions.</p><button class="text-button" data-page="learn">Explore topic →</button></div></article>
+        </div>
+        <div class="disclaimer">PipsPower is an educational and financial information platform. This preview contains sample content, not live financial news, live market prices or investment advice.</div>
+      </section>
+
+      <section class="page" id="page-news">
+        <div class="page-intro"><p class="eyebrow">STAY INFORMED</p><h1>Financial News</h1><p class="muted">A place for business, economy and market stories from around the world.</p></div>
+        <div class="notice"><b>News preview:</b> These are sample editorial topics. Live news feeds and verified publisher sources will be connected in a later development stage.</div>
+        <div class="filter-row"><button class="filter active">Top stories</button><button class="filter">World economy</button><button class="filter">Forex</button><button class="filter">Business</button><button class="filter">Technology</button></div>
+        <div class="news-list">
+          <article class="news-row"><div class="news-thumb thumb-one">WORLD<br>ECONOMY</div><div><span class="category">WORLD ECONOMY · SAMPLE</span><h3>What economic indicators tell us about a country's health</h3><p>Explore inflation, employment, GDP and why these figures matter to households and businesses.</p><small>Learning explainer · 5 min read</small></div></article>
+          <article class="news-row"><div class="news-thumb thumb-two">FOREX<br>BASICS</div><div><span class="category">FOREX · SAMPLE</span><h3>How central bank announcements can affect currency markets</h3><p>A simple introduction to monetary policy and currency movements.</p><small>Market education · 4 min read</small></div></article>
+          <article class="news-row"><div class="news-thumb thumb-three">BUSINESS<br>WORLD</div><div><span class="category">BUSINESS · SAMPLE</span><h3>Understanding the relationship between businesses and the global economy</h3><p>Learn how trade, consumer demand and supply chains connect markets.</p><small>Explainer · 6 min read</small></div></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-markets">
+        <div class="page-intro"><p class="eyebrow">MARKET KNOWLEDGE</p><h1>Markets</h1><p class="muted">Explore the main asset classes and learn what moves them.</p></div>
+        <div class="notice"><b>Market data is not connected yet.</b> The cards below are educational examples, not live quotes or trading signals.</div>
+        <div class="market-grid">
+          <article class="market-card"><span class="market-symbol">FX</span><span class="category">CURRENCIES</span><h3>Foreign exchange</h3><p>Learn how currency pairs work, what pips mean and how exchange rates are quoted.</p><button class="text-button" data-page="learn">Learn forex →</button></article>
+          <article class="market-card"><span class="market-symbol violet-bg">ST</span><span class="category">EQUITIES</span><h3>Stocks</h3><p>Understand shares, stock exchanges, indices and the basics of company valuation.</p><button class="text-button" data-page="learn">Learn stocks →</button></article>
+          <article class="market-card"><span class="market-symbol green-bg">CR</span><span class="category">DIGITAL ASSETS</span><h3>Cryptocurrency</h3><p>Explore blockchain concepts, digital assets and the risks of volatile markets.</p><button class="text-button" data-page="learn">Learn crypto →</button></article>
+          <article class="market-card"><span class="market-symbol orange-bg">CM</span><span class="category">COMMODITIES</span><h3>Commodities</h3><p>Discover how assets such as gold, oil and agricultural products are traded.</p><button class="text-button" data-page="learn">Learn commodities →</button></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-learn">
+        <div class="page-intro"><p class="eyebrow">BUILD YOUR KNOWLEDGE</p><h1>Learn with PipsPower</h1><p class="muted">Start with the fundamentals and progress at your own pace.</p></div>
+        <div class="learning-banner"><div><span class="pill light">FREE LEARNING</span><h2>Build your financial foundation.</h2><p>Clear lessons for beginners, with more learning paths planned.</p></div><div class="learning-symbol">✦</div></div>
+        <div class="course-grid">
+          <article class="course-card"><div class="course-top course-blue">01 <span>BEGINNER</span></div><div class="course-body"><h3>Introduction to Forex</h3><p>Currency pairs, pips, spreads and how the forex market works.</p><div class="course-meta"><span>6 lessons</span><span>Beginner</span></div><button class="button primary full" data-course="Introduction to Forex">Open course</button></div></article>
+          <article class="course-card"><div class="course-top course-purple">02 <span>BEGINNER</span></div><div class="course-body"><h3>Financial Literacy</h3><p>Budgeting, saving, interest, inflation and financial decisions.</p><div class="course-meta"><span>5 lessons</span><span>Beginner</span></div><button class="button primary full" data-course="Financial Literacy">Open course</button></div></article>
+          <article class="course-card"><div class="course-top course-green">03 <span>BEGINNER</span></div><div class="course-body"><h3>Understanding Stocks</h3><p>Learn what shares are and how stock markets are organised.</p><div class="course-meta"><span>5 lessons</span><span>Beginner</span></div><button class="button primary full" data-course="Understanding Stocks">Open course</button></div></article>
+          <article class="course-card"><div class="course-top course-orange">04 <span>BEGINNER</span></div><div class="course-body"><h3>Crypto Fundamentals</h3><p>Blockchain, wallets, digital assets and important risk concepts.</p><div class="course-meta"><span>4 lessons</span><span>Beginner</span></div><button class="button primary full" data-course="Crypto Fundamentals">Open course</button></div></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-community">
+        <div class="page-intro"><p class="eyebrow">LEARN TOGETHER</p><h1>Community</h1><p class="muted">A space for thoughtful conversations about finance and learning.</p></div>
+        <div class="notice">Community posting, comments, follows and messaging will be enabled after user accounts and moderation tools are connected.</div>
+        <div class="community-card"><div class="community-icon">◎</div><h2>A smarter conversation starts here.</h2><p>Ask questions, share learning notes and discuss financial topics respectfully. PipsPower will be designed to encourage education, not hype or guaranteed-profit claims.</p><button class="button primary" data-page="profile">Set up your profile</button></div>
+      </section>
+
+      <section class="page" id="page-profile">
+        <div class="page-intro"><p class="eyebrow">YOUR SPACE</p><h1>Profile</h1><p class="muted">Your PipsPower account and learning journey.</p></div>
+        <div class="profile-card"><div class="profile-avatar">G</div><div><h2>Guest learner</h2><p class="muted">Preview account · Not connected to a database</p></div><span class="pill">PREVIEW</span></div>
+        <div class="profile-stats"><div><b>0</b><span>Lessons completed</span></div><div><b>0</b><span>Saved stories</span></div><div><b>0</b><span>Community posts</span></div></div>
+        <div class="notice">Real sign-up, secure login, saved progress and profile settings will be added when we connect the website to Supabase.</div>
+      </section>
+
+      <footer class="footer"><span>© 2026 PipsPower</span><span>Financial knowledge for everyone.</span><a href="#disclaimer">Important information</a></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
