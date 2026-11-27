@@ -1,4 +1,3 @@
-
 const pages = ["home", "news", "markets", "learn", "community", "profile"];
 
 const labels = {
@@ -13,12 +12,12 @@ const labels = {
 function showPage(name) {
   if (!pages.includes(name)) name = "home";
 
-  document.querySelectorAll(".page").forEach(page => {
-    page.classList.toggle("active", page.id === "page-" + name);
+  document.querySelectorAll(".page").forEach(p => {
+    p.classList.toggle("active", p.id === "page-" + name);
   });
 
-  document.querySelectorAll(".nav-item").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === name);
+  document.querySelectorAll(".nav-item").forEach(b => {
+    b.classList.toggle("active", b.dataset.page === name);
   });
 
   const breadcrumb = document.getElementById("breadcrumb");
@@ -35,269 +34,157 @@ function toast(message) {
   if (!el) {
     el = document.createElement("div");
     el.id = "toast";
-    el.className = "toast";
     document.body.appendChild(el);
   }
 
   el.textContent = message;
   el.classList.add("show");
-
-  clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => {
-    el.classList.remove("show");
-  }, 2600);
+  setTimeout(() => el.classList.remove("show"), 3000);
 }
 
 document.addEventListener("click", event => {
   const pageBtn = event.target.closest("[data-page]");
-
   if (pageBtn) {
     showPage(pageBtn.dataset.page);
     return;
   }
 
   const course = event.target.closest("[data-course]");
-  if (course) {
-    toast(course.dataset.course + " lessons will be added soon.");
-  }
+  if (course) toast(course.dataset.course + " lessons coming soon.");
 
   const filter = event.target.closest(".filter");
   if (filter) {
-    document.querySelectorAll(".filter").forEach(item => {
-      item.classList.remove("active");
-    });
-
+    document.querySelectorAll(".filter").forEach(x => x.classList.remove("active"));
     filter.classList.add("active");
-    toast("News categories will connect to live sources soon.");
+    toast("News categories coming soon.");
   }
 });
 
 // PipsPower account system
 function setupAccounts() {
-  if (!window.supabase || !window.PIPSPower_SUPABASE_URL ||
-      !window.PIPSPower_SUPABASE_KEY) {
-    toast("Account service could not load. Please check configuration.");
-    return;
-  }
-
-  const client = window.supabase.createClient(
-    window.PIPSPower_SUPABASE_URL,
-    window.PIPSPower_SUPABASE_KEY
-  );
-
   const style = document.createElement("style");
   style.textContent = `
-    #pp-account-button {
-      position: fixed; right: 18px; bottom: 20px; z-index: 900;
-      background: #1257d6; color: white; border: 0;
-      border-radius: 30px; padding: 14px 20px;
-      font-weight: bold; cursor: pointer;
-      box-shadow: 0 4px 15px #0003;
+    #pp-login {
+      position:fixed;right:18px;bottom:20px;z-index:9999;
+      background:#1257d6;color:white;border:0;border-radius:30px;
+      padding:14px 22px;font-weight:bold;font-size:15px;
     }
-    #pp-account-panel {
-      display: none; position: fixed; inset: 0; z-index: 1000;
-      background: #0008; align-items: center; justify-content: center;
-      padding: 18px;
+    #pp-panel {
+      display:none;position:fixed;inset:0;background:#0009;
+      z-index:10000;align-items:center;justify-content:center;padding:18px;
     }
-    #pp-account-card {
-      background: white; color: #172033; width: 100%;
-      max-width: 390px; padding: 25px; border-radius: 18px;
-      box-sizing: border-box; font-family: Arial, sans-serif;
+    #pp-card {
+      background:white;color:#172033;padding:24px;border-radius:16px;
+      width:100%;max-width:380px;box-sizing:border-box;font-family:Arial;
     }
-    #pp-account-card input {
-      display: block; width: 100%; box-sizing: border-box;
-      padding: 13px; margin: 12px 0; border: 1px solid #ddd;
-      border-radius: 8px; font-size: 15px;
+    #pp-card input {
+      width:100%;box-sizing:border-box;padding:13px;margin:9px 0;
+      border:1px solid #ddd;border-radius:8px;
     }
-    #pp-account-card button {
-      padding: 12px; border: 0; border-radius: 8px;
-      cursor: pointer; font-weight: bold;
+    #pp-submit {
+      width:100%;padding:13px;background:#1257d6;color:white;
+      border:0;border-radius:8px;font-weight:bold;
     }
-    #pp-auth-submit {
-      width: 100%; background: #1257d6; color: white;
-    }
-    #pp-auth-switch {
-      background: none; color: #1257d6; margin-top: 10px;
-    }
-    #pp-auth-close {
-      float: right; background: #eee;
-    }
-    #pp-auth-message {
-      font-size: 13px; line-height: 1.5; overflow-wrap: anywhere;
+    #pp-switch,#pp-close {
+      padding:10px;margin-top:10px;border:0;border-radius:7px;
     }
   `;
   document.head.appendChild(style);
 
-  const button = document.createElement("button");
-  button.id = "pp-account-button";
-  button.textContent = "Sign in";
-  document.body.appendChild(button);
+  const login = document.createElement("button");
+  login.id = "pp-login";
+  login.textContent = "Sign in";
+  document.body.appendChild(login);
 
   const panel = document.createElement("div");
-  panel.id = "pp-account-panel";
+  panel.id = "pp-panel";
   panel.innerHTML = `
-    <div id="pp-account-card">
-      <button id="pp-auth-close">Close</button>
+    <div id="pp-card">
+      <button id="pp-close">Close</button>
       <h2 style="color:#1257d6">PipsPower</h2>
-      <h3 id="pp-auth-heading">Welcome back</h3>
-      <p id="pp-auth-description">Sign in to your account.</p>
-      <form id="pp-auth-form">
-        <input id="pp-auth-email" type="email"
-          placeholder="Email address" required>
-        <input id="pp-auth-password" type="password"
-          placeholder="Password (at least 6 characters)"
-          minlength="6" required>
-        <button id="pp-auth-submit" type="submit">Sign in</button>
+      <h3 id="pp-heading">Welcome back</h3>
+      <form id="pp-form">
+        <input id="pp-email" type="email" placeholder="Email address" required>
+        <input id="pp-password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required>
+        <button id="pp-submit" type="submit">Sign in</button>
       </form>
-      <button id="pp-auth-switch">Create a new account</button>
-      <p id="pp-auth-message"></p>
+      <button id="pp-switch">Create a new account</button>
+      <p id="pp-message"></p>
     </div>
   `;
   document.body.appendChild(panel);
 
-  let isSignup = false;
+  let signup = false;
+  let client = null;
 
-  const heading = document.getElementById("pp-auth-heading");
-  const description = document.getElementById("pp-auth-description");
-  const submit = document.getElementById("pp-auth-submit");
-  const switchButton = document.getElementById("pp-auth-switch");
-  const message = document.getElementById("pp-auth-message");
-
-  function updateMode() {
-    heading.textContent = isSignup ? "Create your account" : "Welcome back";
-    description.textContent = isSignup
-      ? "Join PipsPower for free."
-      : "Sign in to your account.";
-    submit.textContent = isSignup ? "Create account" : "Sign in";
-    switchButton.textContent = isSignup
-      ? "Already have an account? Sign in"
-      : "Create a new account";
-    message.textContent = "";
-  }
-
-  button.addEventListener("click", () => {
+  login.onclick = () => {
     panel.style.display = "flex";
-  });
+    if (!window.supabase || !window.PIPSPower_SUPABASE_URL || !window.PIPSPower_SUPABASE_KEY) {
+      document.getElementById("pp-message").textContent =
+        "Account service is not connected yet. Please try again later.";
+    }
+  };
 
-  document.getElementById("pp-auth-close").addEventListener("click", () => {
+  document.getElementById("pp-close").onclick = () => {
     panel.style.display = "none";
-  });
+  };
 
-  panel.addEventListener("click", event => {
-    if (event.target === panel) panel.style.display = "none";
-  });
+  document.getElementById("pp-switch").onclick = () => {
+    signup = !signup;
+    document.getElementById("pp-heading").textContent =
+      signup ? "Create your account" : "Welcome back";
+    document.getElementById("pp-submit").textContent =
+      signup ? "Create account" : "Sign in";
+    document.getElementById("pp-switch").textContent =
+      signup ? "Already have an account? Sign in" : "Create a new account";
+    document.getElementById("pp-message").textContent = "";
+  };
 
-  switchButton.addEventListener("click", () => {
-    isSignup = !isSignup;
-    updateMode();
-  });
-
-  document.getElementById("pp-auth-form").addEventListener("submit", async event => {
+  document.getElementById("pp-form").onsubmit = async event => {
     event.preventDefault();
 
-    const email = document.getElementById("pp-auth-email").value.trim();
-    const password = document.getElementById("pp-auth-password").value;
+    if (!window.supabase || !window.PIPSPower_SUPABASE_URL || !window.PIPSPower_SUPABASE_KEY) {
+      document.getElementById("pp-message").textContent =
+        "Supabase connection is not ready. We need to check the configuration.";
+      return;
+    }
+
+    if (!client) {
+      client = window.supabase.createClient(
+        window.PIPSPower_SUPABASE_URL,
+        window.PIPSPower_SUPABASE_KEY
+      );
+    }
+
+    const email = document.getElementById("pp-email").value.trim();
+    const password = document.getElementById("pp-password").value;
+    const message = document.getElementById("pp-message");
+    const submit = document.getElementById("pp-submit");
 
     submit.disabled = true;
     submit.textContent = "Please wait...";
-    message.textContent = "";
 
     try {
-      let result;
-
-      if (isSignup) {
-        result = await client.auth.signUp({ email, password });
-      } else {
-        result = await client.auth.signInWithPassword({ email, password });
-      }
+      const result = signup
+        ? await client.auth.signUp({ email, password })
+        : await client.auth.signInWithPassword({ email, password });
 
       if (result.error) throw result.error;
 
-      if (isSignup && !result.data.session) {
-        message.textContent =
-          "Account created! Check your email for a confirmation link.";
-      } else {
-        message.textContent = "You are signed in!";
-        await refreshAccount();
-        setTimeout(() => panel.style.display = "none", 1200);
-      }
+      message.textContent = signup
+        ? "Account created. Check your email for confirmation."
+        : "You are signed in successfully!";
     } catch (error) {
-      message.textContent = error.message || "Something went wrong.";
-    } finally {
-      submit.disabled = false;
-      updateMode();
+      message.textContent = error.message;
     }
-  });
 
-  async function refreshAccount() {
-    const { data } = await client.auth.getUser();
-    const user = data.user;
-
-    if (user) {
-      button.textContent = "My account";
-      description.textContent = "Signed in as " + user.email;
-      heading.textContent = "Your PipsPower account";
-      submit.style.display = "none";
-      document.getElementById("pp-auth-email").style.display = "none";
-      document.getElementById("pp-auth-password").style.display = "none";
-      switchButton.style.display = "none";
-      message.textContent = "You are signed in.";
-
-      let logout = document.getElementById("pp-logout");
-      if (!logout) {
-        logout = document.createElement("button");
-        logout.id = "pp-logout";
-        logout.textContent = "Sign out";
-        logout.style.cssText =
-          "width:100%;background:#e8eef9;color:#1257d6;margin-top:12px";
-        document.getElementById("pp-account-card").appendChild(logout);
-
-        logout.addEventListener("click", async () => {
-          const { error } = await client.auth.signOut();
-          if (error) {
-            message.textContent = error.message;
-            return;
-          }
-          panel.style.display = "none";
-          restoreLogin();
-          toast("You have signed out.");
-        });
-      }
-      logout.style.display = "block";
-    } else {
-      restoreLogin();
-    }
-  }
-
-  function restoreLogin() {
-    button.textContent = "Sign in";
-    heading.textContent = "Welcome back";
-    description.textContent = "Sign in to your account.";
-    submit.style.display = "block";
-    document.getElementById("pp-auth-email").style.display = "block";
-    document.getElementById("pp-auth-password").style.display = "block";
-    switchButton.style.display = "block";
-    const logout = document.getElementById("pp-logout");
-    if (logout) logout.style.display = "none";
-    isSignup = false;
-    updateMode();
-  }
-
-  client.auth.onAuthStateChange(() => {
-    refreshAccount();
-  });
-
-  refreshAccount();
-}
-
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  });
+    submit.disabled = false;
+    submit.textContent = signup ? "Create account" : "Sign in";
+  };
 }
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", setupAccounts);
 } else {
   setupAccounts();
-}
+                          }
