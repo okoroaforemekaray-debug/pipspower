@@ -27,6 +27,12 @@ function showPage(name) {
     breadcrumb.innerHTML = labels[name] + " <span>/</span> Overview";
   }
 
+  // Sign in is visible ONLY on Home
+  const login = document.getElementById("pp-login");
+  if (login) {
+    login.hidden = name !== "home";
+  }
+
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -48,7 +54,6 @@ function toast(message) {
 // Navigation
 document.addEventListener("click", event => {
   const target = event.target;
-
   if (!(target instanceof Element)) return;
 
   const pageButton = target.closest("[data-page]");
@@ -78,7 +83,7 @@ document.addEventListener("click", event => {
   }
 });
 
-// Account system
+// PipsPower account system
 function setupAccounts() {
   if (document.getElementById("pp-login")) return;
 
@@ -96,16 +101,15 @@ function setupAccounts() {
       color:white;
       border:0;
       border-radius:30px;
-      padding:10px 18px;
+      padding:9px 16px;
       font-weight:bold;
-      font-size:14px;
+      font-size:13px;
       white-space:nowrap;
       cursor:pointer;
-      z-index:20;
     }
 
-    #pp-login:hover {
-      background:#0d45ad;
+    #pp-login[hidden] {
+      display:none !important;
     }
 
     #pp-panel {
@@ -156,14 +160,6 @@ function setupAccounts() {
       border-radius:7px;
       cursor:pointer;
     }
-
-    @media(max-width:600px) {
-      #pp-login {
-        padding:9px 13px;
-        font-size:13px;
-        margin-left:6px;
-      }
-    }
   `;
 
   document.head.appendChild(style);
@@ -173,42 +169,20 @@ function setupAccounts() {
   login.type = "button";
   login.textContent = "Sign in";
 
-  // Place Sign in beside Preview mode
-  function placeLoginButton() {
-    const elements = Array.from(document.querySelectorAll("body *"));
+  // Place button in the top header, not the page navigation
+  const topActions = document.querySelector(".topbar .top-actions");
+  const topbar = document.querySelector(".topbar");
 
-    const preview = elements.find(element =>
-      element.children.length === 0 &&
-      element.textContent.trim() === "Preview mode"
-    );
-
-    if (preview && preview.parentElement) {
-      const holder = preview.parentElement;
-
-      holder.style.display = "flex";
-      holder.style.alignItems = "center";
-      holder.style.flexWrap = "wrap";
-      holder.style.gap = "8px";
-
-      preview.insertAdjacentElement("afterend", login);
-      return;
-    }
-
-    const topbar = document.querySelector(
-      ".topbar, .top-bar, header"
-    );
-
-    if (topbar) {
-      topbar.appendChild(login);
-      topbar.style.display = "flex";
-      topbar.style.alignItems = "center";
-      topbar.style.flexWrap = "wrap";
-    } else {
-      document.body.appendChild(login);
-    }
+  if (topActions) {
+    topActions.appendChild(login);
+  } else if (topbar) {
+    topbar.appendChild(login);
+  } else {
+    document.body.appendChild(login);
   }
 
-  placeLoginButton();
+  // Initially show only on Home
+  login.hidden = !document.getElementById("page-home")?.classList.contains("active");
 
   const panel = document.createElement("div");
   panel.id = "pp-panel";
