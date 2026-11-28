@@ -1,3 +1,4 @@
+
 const pages = ["home", "news", "markets", "learn", "community", "profile"];
 
 const labels = {
@@ -100,7 +101,7 @@ function setupAccounts() {
   panel.id = "pp-panel";
   panel.innerHTML = `
     <div id="pp-card">
-      <button id="pp-close">Close</button>
+      <button id="pp-close" type="button">Close</button>
       <h2 style="color:#1257d6">PipsPower</h2>
       <h3 id="pp-heading">Welcome back</h3>
       <form id="pp-form">
@@ -108,7 +109,7 @@ function setupAccounts() {
         <input id="pp-password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required>
         <button id="pp-submit" type="submit">Sign in</button>
       </form>
-      <button id="pp-switch">Create a new account</button>
+      <button id="pp-switch" type="button">Create a new account</button>
       <p id="pp-message"></p>
     </div>
   `;
@@ -116,37 +117,11 @@ function setupAccounts() {
 
   let signup = false;
   let client = null;
+  let currentUser = null;
 
-  login.onclick = () => {
-    panel.style.display = "flex";
+  function getClient() {
     if (!window.supabase || !window.PIPSPower_SUPABASE_URL || !window.PIPSPower_SUPABASE_KEY) {
-      document.getElementById("pp-message").textContent =
-        "Account service is not connected yet. Please try again later.";
-    }
-  };
-
-  document.getElementById("pp-close").onclick = () => {
-    panel.style.display = "none";
-  };
-
-  document.getElementById("pp-switch").onclick = () => {
-    signup = !signup;
-    document.getElementById("pp-heading").textContent =
-      signup ? "Create your account" : "Welcome back";
-    document.getElementById("pp-submit").textContent =
-      signup ? "Create account" : "Sign in";
-    document.getElementById("pp-switch").textContent =
-      signup ? "Already have an account? Sign in" : "Create a new account";
-    document.getElementById("pp-message").textContent = "";
-  };
-
-  document.getElementById("pp-form").onsubmit = async event => {
-    event.preventDefault();
-
-    if (!window.supabase || !window.PIPSPower_SUPABASE_URL || !window.PIPSPower_SUPABASE_KEY) {
-      document.getElementById("pp-message").textContent =
-        "Supabase connection is not ready. We need to check the configuration.";
-      return;
+      throw new Error("Supabase connection is not ready. Please check the configuration.");
     }
 
     if (!client) {
@@ -156,6 +131,83 @@ function setupAccounts() {
       );
     }
 
+    return client;
+  }
+
+  function updateAccountUI(user) {
+    currentUser = user || null;
+
+    const email = user ? user.email : "Guest account";
+    const initial = user && user.email ? user.email.charAt(0).toUpperCase() : "G";
+
+    login.textContent = user ? "Sign out" : "Sign in";
+
+    const sidebarName = document.querySelector(".user-mini b");
+    const sidebarStatus = document.querySelector(".user-mini small");
+    const sidebarAvatar = document.querySelector(".user-mini .avatar");
+
+    if (sidebarName) sidebarName.textContent = email;
+    if (sidebarStatus) sidebarStatus.textContent = user ? "Signed in" : "Preview mode";
+    if (sidebarAvatar) sidebarAvatar.textContent = initial;
+
+    const profile = document.querySelector(".profile-card");
+
+    if (profile) {
+      const heading = profile.querySelector("h2");
+      const description = profile.querySelector("p");
+      const badge = profile.querySelector(".pill");
+      const avatar = profile.querySelector(".profile-avatar");
+
+      if (heading) heading.textContent = user ? email : "Guest learner";
+      if (description) {
+        description.textContent = user
+          ? "Your PipsPower account"
+          : "Preview account · Not connected to a database";
+      }
+      if (badge) badge.textContent = user ? "ACCOUNT" : "PREVIEW";
+      if (avatar) avatar.textContent = initial;
+    }
+  }
+
+  login.onclick = async () => {
+    if (currentUser) {
+      try {
+        const { error } = await getClient().auth.signOut();
+        if (error) throw error;
+
+        panel.style.display = "none";
+        toast("You have signed out.");
+      } catch (error) {
+        toast(error.message);
+      }
+      return;
+    }
+
+    panel.style.display = "flex";
+  };
+
+  document.getElementById("pp-close").onclick = () => {
+    panel.style.display = "none";
+  };
+
+  document.getElementById("pp-switch").onclick = () => {
+    signup = !signup;
+
+    document.getElementById("pp-heading").textContent =
+      signup ? "Create your account" : "Welcome back";
+
+    document.getElementById("pp-submit").textContent =
+      signup ? "Create account" : "Sign in";
+
+    document.getElementById("pp-switch").textContent =
+      signup ? "Already have an account? Sign in" : "Create a new account";
+
+    document.getElementById("pp-message").textContent = "";
+  };
+
+  document.getElementById("pp-form").onsubmit = async event => {
+    event.preventDefault();
+
     const email = document.getElementById("pp-email").value.trim();
     const password = document.getElementById("pp-password").value;
     const message = document.getElementById("pp-message");
@@ -163,23 +215,41 @@ function setupAccounts() {
 
     submit.disabled = true;
     submit.textContent = "Please wait...";
+    message.textContent = "";
 
     try {
-      const result = signup
-        ? await client.auth.signUp({ email, password })
-  ? await client.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: window.location.origin + window.location.pathname
-    }
-  })
+      const supabase = getClient();
+
+      let result;
+
+      if (signup) {
+        result = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin + window.location.pathname
+          }
+        });
+      } else {
+        result = await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
+      }
 
       if (result.error) throw result.error;
 
-      message.textContent = signup
-        ? "Account created. Check your email for confirmation."
-        : "You are signed in successfully!";
+      if (signup) {
+        message.textContent = result.data.session
+          ? "Your account has been created successfully!"
+          : "Account created. Please check your email for confirmation.";
+      } else {
+        message.textContent = "You are signed in successfully!";
+        updateAccountUI(result.data.user);
+        panel.style.display = "none";
+        toast("Welcome to PipsPower!");
+      }
+
     } catch (error) {
       message.textContent = error.message;
     }
@@ -187,10 +257,28 @@ function setupAccounts() {
     submit.disabled = false;
     submit.textContent = signup ? "Create account" : "Sign in";
   };
+
+  // Check whether the visitor is already signed in
+  try {
+    const supabase = getClient();
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!error) {
+        updateAccountUI(data.session ? data.session.user : null);
+      }
+    });
+
+    supabase.auth.onAuthStateChange((_event, session) => {
+      updateAccountUI(session ? session.user : null);
+    });
+
+  } catch (error) {
+    console.log("PipsPower account setup:", error.message);
+  }
 }
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", setupAccounts);
 } else {
   setupAccounts();
-                          }
+}
