@@ -22,6 +22,7 @@ function showPage(name) {
   });
 
   const breadcrumb = document.getElementById("breadcrumb");
+
   if (breadcrumb) {
     breadcrumb.innerHTML = labels[name] + " <span>/</span> Overview";
   }
@@ -44,7 +45,7 @@ function toast(message) {
   setTimeout(() => el.classList.remove("show"), 3000);
 }
 
-// Navigation and other page actions
+// Navigation
 document.addEventListener("click", event => {
   const target = event.target;
 
@@ -59,12 +60,14 @@ document.addEventListener("click", event => {
   }
 
   const course = target.closest("[data-course]");
+
   if (course) {
     toast(course.dataset.course + " lessons coming soon.");
     return;
   }
 
   const filter = target.closest(".filter");
+
   if (filter) {
     document.querySelectorAll(".filter").forEach(item => {
       item.classList.remove("active");
@@ -75,7 +78,7 @@ document.addEventListener("click", event => {
   }
 });
 
-// PipsPower account system
+// Account system
 function setupAccounts() {
   if (document.getElementById("pp-login")) return;
 
@@ -83,17 +86,26 @@ function setupAccounts() {
 
   style.textContent = `
     #pp-login {
-      position:fixed;
-      right:18px;
-      bottom:20px;
-      z-index:9999;
+      position:static;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+      margin-left:10px;
       background:#1257d6;
       color:white;
       border:0;
       border-radius:30px;
-      padding:14px 22px;
+      padding:10px 18px;
       font-weight:bold;
-      font-size:15px;
+      font-size:14px;
+      white-space:nowrap;
+      cursor:pointer;
+      z-index:20;
+    }
+
+    #pp-login:hover {
+      background:#0d45ad;
     }
 
     #pp-panel {
@@ -142,6 +154,15 @@ function setupAccounts() {
       margin-top:10px;
       border:0;
       border-radius:7px;
+      cursor:pointer;
+    }
+
+    @media(max-width:600px) {
+      #pp-login {
+        padding:9px 13px;
+        font-size:13px;
+        margin-left:6px;
+      }
     }
   `;
 
@@ -149,8 +170,45 @@ function setupAccounts() {
 
   const login = document.createElement("button");
   login.id = "pp-login";
+  login.type = "button";
   login.textContent = "Sign in";
-  document.body.appendChild(login);
+
+  // Place Sign in beside Preview mode
+  function placeLoginButton() {
+    const elements = Array.from(document.querySelectorAll("body *"));
+
+    const preview = elements.find(element =>
+      element.children.length === 0 &&
+      element.textContent.trim() === "Preview mode"
+    );
+
+    if (preview && preview.parentElement) {
+      const holder = preview.parentElement;
+
+      holder.style.display = "flex";
+      holder.style.alignItems = "center";
+      holder.style.flexWrap = "wrap";
+      holder.style.gap = "8px";
+
+      preview.insertAdjacentElement("afterend", login);
+      return;
+    }
+
+    const topbar = document.querySelector(
+      ".topbar, .top-bar, header"
+    );
+
+    if (topbar) {
+      topbar.appendChild(login);
+      topbar.style.display = "flex";
+      topbar.style.alignItems = "center";
+      topbar.style.flexWrap = "wrap";
+    } else {
+      document.body.appendChild(login);
+    }
+  }
+
+  placeLoginButton();
 
   const panel = document.createElement("div");
   panel.id = "pp-panel";
@@ -211,10 +269,9 @@ function setupAccounts() {
     currentUser = user || null;
 
     const email = user ? user.email : "Guest account";
-    const initial =
-      user && user.email
-        ? user.email.charAt(0).toUpperCase()
-        : "G";
+    const initial = user && user.email
+      ? user.email.charAt(0).toUpperCase()
+      : "G";
 
     login.textContent = user ? "Sign out" : "Sign in";
 
@@ -223,9 +280,11 @@ function setupAccounts() {
     const sidebarAvatar = document.querySelector(".user-mini .avatar");
 
     if (sidebarName) sidebarName.textContent = email;
+
     if (sidebarStatus) {
       sidebarStatus.textContent = user ? "Signed in" : "Preview mode";
     }
+
     if (sidebarAvatar) sidebarAvatar.textContent = initial;
 
     const profile = document.querySelector(".profile-card");
@@ -362,7 +421,7 @@ function setupAccounts() {
   }
 }
 
-// Start the app
+// Start PipsPower
 function startPipsPower() {
   showPage("home");
   setupAccounts();
