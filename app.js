@@ -13,12 +13,12 @@ const labels = {
 function showPage(name) {
   if (!pages.includes(name)) name = "home";
 
-  document.querySelectorAll(".page").forEach(p => {
-    p.classList.toggle("active", p.id === "page-" + name);
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.toggle("active", page.id === "page-" + name);
   });
 
-  document.querySelectorAll(".nav-item").forEach(b => {
-    b.classList.toggle("active", b.dataset.page === name);
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === name);
   });
 
   const breadcrumb = document.getElementById("breadcrumb");
@@ -40,22 +40,36 @@ function toast(message) {
 
   el.textContent = message;
   el.classList.add("show");
+
   setTimeout(() => el.classList.remove("show"), 3000);
 }
 
+// Navigation and other page actions
 document.addEventListener("click", event => {
-  const pageBtn = event.target.closest("[data-page]");
-  if (pageBtn) {
-    showPage(pageBtn.dataset.page);
+  const target = event.target;
+
+  if (!(target instanceof Element)) return;
+
+  const pageButton = target.closest("[data-page]");
+
+  if (pageButton) {
+    event.preventDefault();
+    showPage(pageButton.dataset.page);
     return;
   }
 
-  const course = event.target.closest("[data-course]");
-  if (course) toast(course.dataset.course + " lessons coming soon.");
+  const course = target.closest("[data-course]");
+  if (course) {
+    toast(course.dataset.course + " lessons coming soon.");
+    return;
+  }
 
-  const filter = event.target.closest(".filter");
+  const filter = target.closest(".filter");
   if (filter) {
-    document.querySelectorAll(".filter").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".filter").forEach(item => {
+      item.classList.remove("active");
+    });
+
     filter.classList.add("active");
     toast("News categories coming soon.");
   }
@@ -63,33 +77,74 @@ document.addEventListener("click", event => {
 
 // PipsPower account system
 function setupAccounts() {
+  if (document.getElementById("pp-login")) return;
+
   const style = document.createElement("style");
+
   style.textContent = `
     #pp-login {
-      position:fixed;right:18px;bottom:20px;z-index:9999;
-      background:#1257d6;color:white;border:0;border-radius:30px;
-      padding:14px 22px;font-weight:bold;font-size:15px;
+      position:fixed;
+      right:18px;
+      bottom:20px;
+      z-index:9999;
+      background:#1257d6;
+      color:white;
+      border:0;
+      border-radius:30px;
+      padding:14px 22px;
+      font-weight:bold;
+      font-size:15px;
     }
+
     #pp-panel {
-      display:none;position:fixed;inset:0;background:#0009;
-      z-index:10000;align-items:center;justify-content:center;padding:18px;
+      display:none;
+      position:fixed;
+      inset:0;
+      background:#0009;
+      z-index:10000;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
     }
+
     #pp-card {
-      background:white;color:#172033;padding:24px;border-radius:16px;
-      width:100%;max-width:380px;box-sizing:border-box;font-family:Arial;
+      background:white;
+      color:#172033;
+      padding:24px;
+      border-radius:16px;
+      width:100%;
+      max-width:380px;
+      box-sizing:border-box;
+      font-family:Arial;
     }
+
     #pp-card input {
-      width:100%;box-sizing:border-box;padding:13px;margin:9px 0;
-      border:1px solid #ddd;border-radius:8px;
+      width:100%;
+      box-sizing:border-box;
+      padding:13px;
+      margin:9px 0;
+      border:1px solid #ddd;
+      border-radius:8px;
     }
+
     #pp-submit {
-      width:100%;padding:13px;background:#1257d6;color:white;
-      border:0;border-radius:8px;font-weight:bold;
+      width:100%;
+      padding:13px;
+      background:#1257d6;
+      color:white;
+      border:0;
+      border-radius:8px;
+      font-weight:bold;
     }
+
     #pp-switch,#pp-close {
-      padding:10px;margin-top:10px;border:0;border-radius:7px;
+      padding:10px;
+      margin-top:10px;
+      border:0;
+      border-radius:7px;
     }
   `;
+
   document.head.appendChild(style);
 
   const login = document.createElement("button");
@@ -99,20 +154,32 @@ function setupAccounts() {
 
   const panel = document.createElement("div");
   panel.id = "pp-panel";
+
   panel.innerHTML = `
     <div id="pp-card">
       <button id="pp-close" type="button">Close</button>
       <h2 style="color:#1257d6">PipsPower</h2>
       <h3 id="pp-heading">Welcome back</h3>
+
       <form id="pp-form">
-        <input id="pp-email" type="email" placeholder="Email address" required>
-        <input id="pp-password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required>
+        <input id="pp-email" type="email"
+          placeholder="Email address" required>
+
+        <input id="pp-password" type="password"
+          placeholder="Password (minimum 6 characters)"
+          minlength="6" required>
+
         <button id="pp-submit" type="submit">Sign in</button>
       </form>
-      <button id="pp-switch" type="button">Create a new account</button>
+
+      <button id="pp-switch" type="button">
+        Create a new account
+      </button>
+
       <p id="pp-message"></p>
     </div>
   `;
+
   document.body.appendChild(panel);
 
   let signup = false;
@@ -120,8 +187,14 @@ function setupAccounts() {
   let currentUser = null;
 
   function getClient() {
-    if (!window.supabase || !window.PIPSPower_SUPABASE_URL || !window.PIPSPower_SUPABASE_KEY) {
-      throw new Error("Supabase connection is not ready. Please check the configuration.");
+    if (
+      !window.supabase ||
+      !window.PIPSPower_SUPABASE_URL ||
+      !window.PIPSPower_SUPABASE_KEY
+    ) {
+      throw new Error(
+        "Supabase is not ready. Please check your configuration."
+      );
     }
 
     if (!client) {
@@ -138,7 +211,10 @@ function setupAccounts() {
     currentUser = user || null;
 
     const email = user ? user.email : "Guest account";
-    const initial = user && user.email ? user.email.charAt(0).toUpperCase() : "G";
+    const initial =
+      user && user.email
+        ? user.email.charAt(0).toUpperCase()
+        : "G";
 
     login.textContent = user ? "Sign out" : "Sign in";
 
@@ -147,7 +223,9 @@ function setupAccounts() {
     const sidebarAvatar = document.querySelector(".user-mini .avatar");
 
     if (sidebarName) sidebarName.textContent = email;
-    if (sidebarStatus) sidebarStatus.textContent = user ? "Signed in" : "Preview mode";
+    if (sidebarStatus) {
+      sidebarStatus.textContent = user ? "Signed in" : "Preview mode";
+    }
     if (sidebarAvatar) sidebarAvatar.textContent = initial;
 
     const profile = document.querySelector(".profile-card");
@@ -158,39 +236,46 @@ function setupAccounts() {
       const badge = profile.querySelector(".pill");
       const avatar = profile.querySelector(".profile-avatar");
 
-      if (heading) heading.textContent = user ? email : "Guest learner";
+      if (heading) {
+        heading.textContent = user ? email : "Guest learner";
+      }
+
       if (description) {
         description.textContent = user
           ? "Your PipsPower account"
           : "Preview account · Not connected to a database";
       }
+
       if (badge) badge.textContent = user ? "ACCOUNT" : "PREVIEW";
       if (avatar) avatar.textContent = initial;
     }
   }
 
-  login.onclick = async () => {
+  login.addEventListener("click", async () => {
     if (currentUser) {
       try {
         const { error } = await getClient().auth.signOut();
+
         if (error) throw error;
 
+        updateAccountUI(null);
         panel.style.display = "none";
         toast("You have signed out.");
       } catch (error) {
         toast(error.message);
       }
+
       return;
     }
 
     panel.style.display = "flex";
-  };
+  });
 
-  document.getElementById("pp-close").onclick = () => {
+  document.getElementById("pp-close").addEventListener("click", () => {
     panel.style.display = "none";
-  };
+  });
 
-  document.getElementById("pp-switch").onclick = () => {
+  document.getElementById("pp-switch").addEventListener("click", () => {
     signup = !signup;
 
     document.getElementById("pp-heading").textContent =
@@ -200,12 +285,14 @@ function setupAccounts() {
       signup ? "Create account" : "Sign in";
 
     document.getElementById("pp-switch").textContent =
-      signup ? "Already have an account? Sign in" : "Create a new account";
+      signup
+        ? "Already have an account? Sign in"
+        : "Create a new account";
 
     document.getElementById("pp-message").textContent = "";
-  };
+  });
 
-  document.getElementById("pp-form").onsubmit = async event => {
+  document.getElementById("pp-form").addEventListener("submit", async event => {
     event.preventDefault();
 
     const email = document.getElementById("pp-email").value.trim();
@@ -219,7 +306,6 @@ function setupAccounts() {
 
     try {
       const supabase = getClient();
-
       let result;
 
       if (signup) {
@@ -227,7 +313,8 @@ function setupAccounts() {
           email,
           password,
           options: {
-            emailRedirectTo: window.location.origin + window.location.pathname
+            emailRedirectTo:
+              window.location.origin + window.location.pathname
           }
         });
       } else {
@@ -244,7 +331,6 @@ function setupAccounts() {
           ? "Your account has been created successfully!"
           : "Account created. Please check your email for confirmation.";
       } else {
-        message.textContent = "You are signed in successfully!";
         updateAccountUI(result.data.user);
         panel.style.display = "none";
         toast("Welcome to PipsPower!");
@@ -256,9 +342,8 @@ function setupAccounts() {
 
     submit.disabled = false;
     submit.textContent = signup ? "Create account" : "Sign in";
-  };
+  });
 
-  // Check whether the visitor is already signed in
   try {
     const supabase = getClient();
 
@@ -277,8 +362,14 @@ function setupAccounts() {
   }
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", setupAccounts);
-} else {
+// Start the app
+function startPipsPower() {
+  showPage("home");
   setupAccounts();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startPipsPower);
+} else {
+  startPipsPower();
 }
