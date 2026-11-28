@@ -6,28 +6,56 @@ let pipsPowerNews = [];
 let activeNewsCategory = "Top stories";
 
 function newsCategory(article) {
+  const entities = Array.isArray(article.entities)
+    ? article.entities
+    : [];
+
   const text = [
     article.title,
     article.description,
     article.snippet,
-    ...(article.entities || []).map(entity =>
+    ...entities.map(entity =>
       [entity.name, entity.symbol, entity.industry].join(" ")
     )
   ].join(" ").toLowerCase();
 
-  if (/forex|currency|currencies|exchange rate|euro|dollar|yen|pound/.test(text)) {
+  if (
+    /\b(forex|fx|currency|currencies|exchange rate|exchange rates|usd|eur|gbp|jpy|ngn|euro|dollar|yen|pound|sterling)\b/.test(text)
+  ) {
     return "Forex";
   }
 
-  if (/technology|artificial intelligence|\bai\b|software|semiconductor|chip maker/.test(text)) {
+  if (
+    /\b(technology|artificial intelligence|ai|software|semiconductor|chip maker|cybersecurity|robotics|cloud computing|data center|smartphone|tech company)\b/.test(text)
+  ) {
     return "Technology";
   }
 
-  if (/inflation|interest rate|central bank|gdp|economy|economic|recession|employment/.test(text)) {
+  if (
+    /\b(inflation|interest rate|central bank|federal reserve|fed|ecb|bank of england|gdp|economy|economic|recession|employment|unemployment|monetary policy|fiscal policy|bond yield|government debt)\b/.test(text)
+  ) {
     return "World economy";
   }
 
   return "Business";
+}
+
+function normalizeNewsCategory(value) {
+  const text = String(value || "")
+    .trim()
+    .toLowerCase();
+
+  if (text.includes("top")) return "Top stories";
+  if (text.includes("forex") || text === "fx") return "Forex";
+  if (text.includes("technology") || text.includes("tech")) {
+    return "Technology";
+  }
+  if (text.includes("world") || text.includes("economy")) {
+    return "World economy";
+  }
+  if (text.includes("business")) return "Business";
+
+  return value.trim();
 }
 
 function formatNewsDate(date) {
@@ -35,7 +63,9 @@ function formatNewsDate(date) {
 
   const parsed = new Date(date);
 
-  if (Number.isNaN(parsed.getTime())) return "Recently published";
+  if (Number.isNaN(parsed.getTime())) {
+    return "Recently published";
+  }
 
   return parsed.toLocaleString("en", {
     dateStyle: "medium",
@@ -48,6 +78,7 @@ function createNewsElement(article) {
   row.className = "news-row";
 
   const category = newsCategory(article);
+
   const thumb = document.createElement("div");
   thumb.className = "news-thumb thumb-one";
   thumb.textContent = category.toUpperCase();
@@ -70,7 +101,8 @@ function createNewsElement(article) {
 
   const label = document.createElement("span");
   label.className = "category";
-  label.textContent = category.toUpperCase() + " · " +
+  label.textContent =
+    category.toUpperCase() + " · " +
     (article.source || "MARKETAUX");
 
   const heading = document.createElement("h3");
@@ -102,20 +134,23 @@ function createNewsElement(article) {
   }
 
   row.append(thumb, content);
+
   return row;
 }
 
 function renderPipsPowerNews() {
   const list = document.querySelector("#page-news .news-list");
+
   if (!list) return;
 
   list.innerHTML = "";
 
-  const filtered = activeNewsCategory === "Top stories"
-    ? pipsPowerNews
-    : pipsPowerNews.filter(article =>
-        newsCategory(article) === activeNewsCategory
-      );
+  const filtered =
+    activeNewsCategory === "Top stories"
+      ? pipsPowerNews
+      : pipsPowerNews.filter(article =>
+          newsCategory(article) === activeNewsCategory
+        );
 
   if (!filtered.length) {
     const empty = document.createElement("p");
@@ -124,6 +159,7 @@ function renderPipsPowerNews() {
       pipsPowerNews.length
         ? "No stories found in this category yet. Try Top stories to see all available news."
         : "No news articles are available right now.";
+
     list.appendChild(empty);
     return;
   }
@@ -135,9 +171,11 @@ function renderPipsPowerNews() {
 
 async function loadPipsPowerNews() {
   const list = document.querySelector("#page-news .news-list");
+
   if (!list) return;
 
-  list.innerHTML = "<p class='muted'>Loading global financial news...</p>";
+  list.innerHTML =
+    "<p class='muted'>Loading global financial news...</p>";
 
   try {
     const key = window.PIPSPower_SUPABASE_KEY;
@@ -158,15 +196,19 @@ async function loadPipsPowerNews() {
 
     if (!response.ok) {
       throw new Error(
-        result.error || "News service returned status " + response.status
+        result.error ||
+        "News service returned status " + response.status
       );
     }
 
     if (!Array.isArray(result.data)) {
-      throw new Error("The news service returned an unexpected response.");
+      throw new Error(
+        "The news service returned an unexpected response."
+      );
     }
 
     pipsPowerNews = result.data;
+
     renderPipsPowerNews();
 
   } catch (error) {
@@ -190,18 +232,23 @@ async function loadPipsPowerNews() {
 
 function setupPipsPowerNews() {
   const newsPage = document.getElementById("page-news");
+
   if (!newsPage) return;
 
   const filters = newsPage.querySelectorAll(".filter");
 
   filters.forEach(button => {
-    button.addEventListener("click", (event) => {
-      event.stopPropagation();
+    button.addEventListener("click", () => {
+      filters.forEach(item => {
+        item.classList.remove("active");
+      });
 
-      filters.forEach(item => item.classList.remove("active"));
       button.classList.add("active");
 
-      activeNewsCategory = button.textContent.trim();
+      activeNewsCategory = normalizeNewsCategory(
+        button.textContent
+      );
+
       renderPipsPowerNews();
     });
   });
@@ -210,7 +257,10 @@ function setupPipsPowerNews() {
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", setupPipsPowerNews);
+  document.addEventListener(
+    "DOMContentLoaded",
+    setupPipsPowerNews
+  );
 } else {
   setupPipsPowerNews();
 }
