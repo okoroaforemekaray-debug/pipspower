@@ -160,6 +160,29 @@ function setupAccounts() {
       resize:vertical;
     }
 
+    .pp-password-wrap {
+      position:relative;
+      width:100%;
+    }
+
+    .pp-password-wrap input {
+      padding-right:52px !important;
+    }
+
+    .pp-eye {
+      position:absolute;
+      right:10px;
+      top:50%;
+      transform:translateY(-50%);
+      border:0;
+      background:transparent;
+      color:#53627b;
+      font-size:20px;
+      cursor:pointer;
+      padding:6px;
+      z-index:2;
+    }
+
     #pp-submit {
       width:100%;
       padding:13px;
@@ -275,9 +298,16 @@ function setupAccounts() {
           autocomplete="email" required>
 
         <label for="pp-password">Password *</label>
-        <input id="pp-password" type="password"
-          placeholder="Password (minimum 6 characters)"
-          minlength="6" autocomplete="new-password" required>
+        <div class="pp-password-wrap">
+          <input id="pp-password" type="password"
+            placeholder="Password (minimum 6 characters)"
+            minlength="6" autocomplete="new-password" required>
+
+          <button class="pp-eye" type="button"
+            data-password-toggle="pp-password"
+            aria-label="Show password"
+            aria-pressed="false">👁</button>
+        </div>
 
         <button id="pp-submit" type="submit">Sign in</button>
       </form>
@@ -291,6 +321,22 @@ function setupAccounts() {
   `;
 
   document.body.appendChild(panel);
+
+  // Show or hide password
+  panel.querySelectorAll("[data-password-toggle]").forEach(button => {
+    button.addEventListener("click", () => {
+      const passwordInput = document.getElementById(
+        button.dataset.passwordToggle
+      );
+
+      const showing = passwordInput.type === "password";
+
+      passwordInput.type = showing ? "text" : "password";
+      button.textContent = showing ? "🙈" : "👁";
+      button.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+      button.setAttribute("aria-pressed", String(showing));
+    });
+  });
 
   let signup = false;
   let client = null;
