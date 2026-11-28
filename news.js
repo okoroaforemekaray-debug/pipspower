@@ -57,6 +57,140 @@ function formatNewsDate(date) {
   });
 }
 
+function safeArticleUrl(value) {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol)
+      ? url.href
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+// OPEN AN ARTICLE INSIDE PIPSPOWER
+
+function openPipsPowerArticle(article) {
+  const newsPage = document.getElementById("page-news");
+  const list = newsPage?.querySelector(".news-list");
+
+  if (!newsPage || !list) return;
+
+  let reader = newsPage.querySelector(".pp-article-reader");
+
+  if (!reader) {
+    reader = document.createElement("section");
+    reader.className = "pp-article-reader";
+    reader.style.cssText =
+      "background:white;border:1px solid #e5eaf2;border-radius:16px;padding:20px;margin:15px 0;";
+
+    newsPage.insertBefore(reader, list);
+  }
+
+  const source = article.source || "Financial News";
+  const category =
+    activeNewsCategory === "Top stories"
+      ? newsCategory(article)
+      : activeNewsCategory;
+
+  const availableText =
+    article.content ||
+    article.full_text ||
+    article.body ||
+    article.description ||
+    article.snippet ||
+    "No additional article summary is available.";
+
+  reader.innerHTML = "";
+
+  const backButton = document.createElement("button");
+  backButton.textContent = "← Back to News";
+  backButton.className = "button primary";
+  backButton.style.cssText =
+    "margin-bottom:22px;cursor:pointer;";
+  backButton.addEventListener("click", () => {
+    reader.style.display = "none";
+    list.style.display = "";
+    newsPage.querySelectorAll(".filter").forEach(button => {
+      button.style.display = "";
+    });
+  });
+
+  const label = document.createElement("span");
+  label.className = "category";
+  label.textContent = category.toUpperCase() + " · " + source;
+
+  const heading = document.createElement("h2");
+  heading.textContent = article.title || "Financial news update";
+  heading.style.cssText =
+    "font-size:24px;line-height:1.35;margin:15px 0;color:#10254b;";
+
+  const date = document.createElement("small");
+  date.textContent = formatNewsDate(article.published_at);
+  date.style.cssText = "color:#778397;";
+
+  reader.append(backButton, label, heading, date);
+
+  if (article.image_url) {
+    const image = document.createElement("img");
+    image.src = article.image_url;
+    image.alt = article.title || "News image";
+    image.style.cssText =
+      "display:block;width:100%;max-height:380px;object-fit:cover;border-radius:12px;margin:20px 0;";
+    image.onerror = () => image.remove();
+    reader.appendChild(image);
+  }
+
+  const sectionTitle = document.createElement("h3");
+  sectionTitle.textContent = "Article overview";
+  sectionTitle.style.cssText =
+    "color:#10254b;margin:22px 0 10px;";
+
+  const description = document.createElement("p");
+  description.textContent = availableText;
+  description.style.cssText =
+    "font-size:16px;line-height:1.8;color:#344258;white-space:pre-line;";
+
+  reader.append(sectionTitle, description);
+
+  const notice = document.createElement("p");
+  notice.textContent =
+    "This is the article information available to PipsPower. For the publisher's complete report, use the original source link below.";
+  notice.style.cssText =
+    "font-size:13px;color:#778397;line-height:1.6;margin-top:20px;";
+
+  reader.appendChild(notice);
+
+  const originalUrl = safeArticleUrl(article.url);
+
+  if (originalUrl) {
+    const originalLink = document.createElement("a");
+    originalLink.href = originalUrl;
+    originalLink.target = "_blank";
+    originalLink.rel = "noopener noreferrer";
+    originalLink.textContent = "Continue to original publisher →";
+    originalLink.style.cssText =
+      "display:inline-block;margin-top:12px;background:#155bd5;color:white;padding:12px 18px;border-radius:9px;text-decoration:none;font-weight:700;";
+
+    reader.appendChild(originalLink);
+  }
+
+  list.style.display = "none";
+
+  newsPage.querySelectorAll(".filter").forEach(button => {
+    button.style.display = "none";
+  });
+
+  reader.style.display = "block";
+
+  reader.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+// CREATE NEWS CARDS
+
 function createNewsElement(article) {
   const row = document.createElement("article");
   row.className = "news-row";
@@ -99,31 +233,29 @@ function createNewsElement(article) {
   description.textContent =
     article.description ||
     article.snippet ||
-    "Open the article to read the full story.";
+    "Open this article to read more.";
 
   const details = document.createElement("small");
   details.textContent = formatNewsDate(article.published_at);
 
-  content.append(label, heading, description, details);
+  const readButton = document.createElement("button");
+  readButton.type = "button";
+  readButton.className = "button primary";
+  readButton.textContent = "Read on PipsPower →";
+  readButton.style.cssText =
+    "margin-top:10px;cursor:pointer;";
 
-  if (article.url) {
-    const link = document.createElement("a");
-    link.href = article.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "Read full story →";
-    link.style.display = "inline-block";
-    link.style.marginTop = "9px";
-    link.style.color = "#155bd5";
-    link.style.fontWeight = "bold";
-    link.style.fontSize = "13px";
-    content.appendChild(link);
-  }
+  readButton.addEventListener("click", () => {
+    openPipsPowerArticle(article);
+  });
 
+  content.append(label, heading, description, details, readButton);
   row.append(thumb, content);
 
   return row;
 }
+
+// DISPLAY NEWS
 
 function renderPipsPowerNews() {
   const list = document.querySelector("#page-news .news-list");
@@ -147,6 +279,8 @@ function renderPipsPowerNews() {
   });
 }
 
+// LOAD NEWS FROM SUPABASE
+
 async function loadPipsPowerNews() {
   const list = document.querySelector("#page-news .news-list");
 
@@ -169,7 +303,6 @@ async function loadPipsPowerNews() {
     }
 
     const url = new URL(NEWS_FUNCTION_URL);
-
     const parameter = categoryParameters[activeNewsCategory];
 
     if (parameter) {
@@ -203,6 +336,18 @@ async function loadPipsPowerNews() {
 
     pipsPowerNews = result.data;
 
+    const reader = document.querySelector(
+      "#page-news .pp-article-reader"
+    );
+
+    if (reader) reader.style.display = "none";
+
+    list.style.display = "";
+
+    document.querySelectorAll("#page-news .filter").forEach(button => {
+      button.style.display = "";
+    });
+
     renderPipsPowerNews();
 
   } catch (error) {
@@ -225,6 +370,8 @@ async function loadPipsPowerNews() {
     list.append(message, retry);
   }
 }
+
+// NEWS CATEGORIES
 
 function setupPipsPowerNews() {
   const newsPage = document.getElementById("page-news");
