@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -77,16 +78,159 @@
         </div>
       </section>
 
+      <!-- UPDATED MARKETS PAGE -->
       <section class="page" id="page-markets">
-        <div class="page-intro"><p class="eyebrow">MARKET KNOWLEDGE</p><h1>Markets</h1><p class="muted">Explore the main asset classes and learn what moves them.</p></div>
-        <div class="notice"><b>Market data is not connected yet.</b> The cards below are educational examples, not live quotes or trading signals.</div>
+        <div class="page-intro">
+          <p class="eyebrow">GLOBAL FINANCIAL MARKETS</p>
+          <h1>Markets</h1>
+          <p class="muted">Explore forex, commodities, crypto and global stock indices.</p>
+        </div>
+
+        <div class="notice">
+          <b>Market data:</b> Charts and prices are supplied by TradingView.
+          Data availability and delays depend on the relevant exchange and provider.
+          This page is for educational purposes, not investment advice.
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">MARKET OVERVIEW</p>
+            <h2>Explore global markets</h2>
+          </div>
+        </div>
+
+        <div class="tradingview-widget-container" style="width:100%;min-height:500px;margin-bottom:28px;">
+          <div class="tradingview-widget-container__widget"></div>
+          <div class="tradingview-widget-copyright">
+            <a href="https://www.tradingview.com/" target="_blank" rel="noopener">
+              <span>Track markets on TradingView</span>
+            </a>
+          </div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>
+          {
+            "colorTheme": "light",
+            "dateRange": "12M",
+            "showChart": true,
+            "locale": "en",
+            "width": "100%",
+            "height": "500",
+            "isTransparent": false,
+            "showSymbolLogo": true,
+            "tabs": [
+              {
+                "title": "Forex",
+                "symbols": [
+                  {"s": "FX:EURUSD", "d": "EUR/USD"},
+                  {"s": "FX:GBPUSD", "d": "GBP/USD"},
+                  {"s": "FX:USDJPY", "d": "USD/JPY"},
+                  {"s": "FX:USDCHF", "d": "USD/CHF"},
+                  {"s": "FX:AUDUSD", "d": "AUD/USD"},
+                  {"s": "FX:USDCAD", "d": "USD/CAD"},
+                  {"s": "FX:NZDUSD", "d": "NZD/USD"}
+                ]
+              },
+              {
+                "title": "Commodities",
+                "symbols": [
+                  {"s": "OANDA:XAUUSD", "d": "Gold"},
+                  {"s": "OANDA:XAGUSD", "d": "Silver"},
+                  {"s": "TVC:USOIL", "d": "US Oil"},
+                  {"s": "TVC:UKOIL", "d": "Brent Oil"}
+                ]
+              },
+              {
+                "title": "Crypto",
+                "symbols": [
+                  {"s": "BINANCE:BTCUSDT", "d": "Bitcoin"},
+                  {"s": "BINANCE:ETHUSDT", "d": "Ethereum"},
+                  {"s": "BINANCE:BNBUSDT", "d": "BNB"},
+                  {"s": "BINANCE:SOLUSDT", "d": "Solana"}
+                ]
+              },
+              {
+                "title": "Indices",
+                "symbols": [
+                  {"s": "FOREXCOM:SPXUSD", "d": "S&P 500"},
+                  {"s": "NASDAQ:NDX", "d": "NASDAQ 100"},
+                  {"s": "TVC:DJI", "d": "Dow Jones"},
+                  {"s": "TVC:DAX", "d": "DAX"}
+                ]
+              }
+            ]
+          }
+          </script>
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ADVANCED CHART</p>
+            <h2>Market chart</h2>
+            <p class="muted">Change the symbol and timeframe inside the chart.</p>
+          </div>
+        </div>
+
+        <div class="tradingview-widget-container" style="width:100%;height:650px;margin-bottom:28px;">
+          <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%;"></div>
+          <div class="tradingview-widget-copyright">
+            <a href="https://www.tradingview.com/" target="_blank" rel="noopener">
+              <span>View charts on TradingView</span>
+            </a>
+          </div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+          {
+            "autosize": true,
+            "symbol": "FX:EURUSD",
+            "interval": "15",
+            "timezone": "Africa/Lagos",
+            "theme": "light",
+            "style": "1",
+            "locale": "en",
+            "allow_symbol_change": true,
+            "calendar": false,
+            "support_host": "https://www.tradingview.com"
+          }
+          </script>
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">MARKET EDUCATION</p>
+            <h2>Understand what you're watching</h2>
+          </div>
+        </div>
+
         <div class="market-grid">
-          <article class="market-card"><span class="market-symbol">FX</span><span class="category">CURRENCIES</span><h3>Foreign exchange</h3><p>Learn how currency pairs work, what pips mean and how exchange rates are quoted.</p><button class="text-button" data-page="learn">Learn forex →</button></article>
-          <article class="market-card"><span class="market-symbol violet-bg">ST</span><span class="category">EQUITIES</span><h3>Stocks</h3><p>Understand shares, stock exchanges, indices and the basics of company valuation.</p><button class="text-button" data-page="learn">Learn stocks →</button></article>
-          <article class="market-card"><span class="market-symbol green-bg">CR</span><span class="category">DIGITAL ASSETS</span><h3>Cryptocurrency</h3><p>Explore blockchain concepts, digital assets and the risks of volatile markets.</p><button class="text-button" data-page="learn">Learn crypto →</button></article>
-          <article class="market-card"><span class="market-symbol orange-bg">CM</span><span class="category">COMMODITIES</span><h3>Commodities</h3><p>Discover how assets such as gold, oil and agricultural products are traded.</p><button class="text-button" data-page="learn">Learn commodities →</button></article>
+          <article class="market-card">
+            <span class="market-symbol">FX</span>
+            <span class="category">CURRENCIES</span>
+            <h3>Foreign exchange</h3>
+            <p>Learn about currency pairs, pips, spreads and exchange rates.</p>
+            <button class="text-button" data-page="learn">Learn forex →</button>
+          </article>
+          <article class="market-card">
+            <span class="market-symbol violet-bg">ST</span>
+            <span class="category">EQUITIES</span>
+            <h3>Stocks and indices</h3>
+            <p>Understand shares, stock exchanges and global indices.</p>
+            <button class="text-button" data-page="learn">Learn stocks →</button>
+          </article>
+          <article class="market-card">
+            <span class="market-symbol green-bg">CR</span>
+            <span class="category">DIGITAL ASSETS</span>
+            <h3>Cryptocurrency</h3>
+            <p>Explore Bitcoin, Ethereum, blockchain and digital assets.</p>
+            <button class="text-button" data-page="learn">Learn crypto →</button>
+          </article>
+          <article class="market-card">
+            <span class="market-symbol orange-bg">CM</span>
+            <span class="category">COMMODITIES</span>
+            <h3>Commodities</h3>
+            <p>Discover gold, silver, oil and other global commodities.</p>
+            <button class="text-button" data-page="learn">Learn commodities →</button>
+          </article>
         </div>
       </section>
+      <!-- END UPDATED MARKETS PAGE -->
 
       <section class="page" id="page-learn">
         <div class="page-intro"><p class="eyebrow">BUILD YOUR KNOWLEDGE</p><h1>Learn with PipsPower</h1><p class="muted">Start with the fundamentals and progress at your own pace.</p></div>
@@ -117,7 +261,7 @@
   </div>
   <div class="toast" id="toast" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script src="app.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
