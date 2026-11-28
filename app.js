@@ -10,8 +10,26 @@ const labels = {
   profile: "Profile"
 };
 
+const LAST_PAGE_KEY = "pipspower_last_page";
+const PROFILE_PHOTO_KEY = "pipspower_profile_photo";
+
+function getSavedPage() {
+  try {
+    const saved = localStorage.getItem(LAST_PAGE_KEY);
+    return pages.includes(saved) ? saved : "home";
+  } catch {
+    return "home";
+  }
+}
+
 function showPage(name) {
   if (!pages.includes(name)) name = "home";
+
+  try {
+    localStorage.setItem(LAST_PAGE_KEY, name);
+  } catch (error) {
+    console.log("Could not save current page.");
+  }
 
   document.querySelectorAll(".page").forEach(page => {
     page.classList.toggle("active", page.id === "page-" + name);
@@ -48,7 +66,6 @@ function toast(message) {
   setTimeout(() => el.classList.remove("show"), 3000);
 }
 
-// Navigation
 document.addEventListener("click", event => {
   const target = event.target;
   if (!(target instanceof Element)) return;
@@ -80,7 +97,6 @@ document.addEventListener("click", event => {
   }
 });
 
-// PipsPower account system
 function setupAccounts() {
   if (document.getElementById("pp-login")) return;
 
@@ -216,16 +232,121 @@ function setupAccounts() {
 
     #pp-profile-details {
       margin-top:15px;
-      padding:15px;
+      padding:18px;
       background:#f5f8fd;
       border-radius:12px;
-      font-size:12px;
-      line-height:1.8;
+      font-size:13px;
+      line-height:2;
       color:#53627b;
     }
 
     #pp-profile-details b {
       color:#17243b;
+    }
+
+    #pp-profile-tools {
+      margin-top:15px;
+      padding:18px;
+      background:white;
+      border:1px solid #e8edf5;
+      border-radius:14px;
+    }
+
+    #pp-profile-tools h3 {
+      margin:0 0 12px;
+      color:#17243b;
+    }
+
+    .pp-photo-area {
+      display:flex;
+      align-items:center;
+      gap:16px;
+      flex-wrap:wrap;
+      margin-bottom:15px;
+    }
+
+    .pp-photo-preview {
+      width:90px;
+      height:90px;
+      border-radius:50%;
+      background:#eaf1ff;
+      color:#155bd5;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:30px;
+      font-weight:bold;
+      overflow:hidden;
+      border:3px solid #e8edf5;
+      flex-shrink:0;
+    }
+
+    .pp-photo-preview img {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+
+    .pp-action-button {
+      padding:10px 14px;
+      background:#155bd5;
+      color:white;
+      border:0;
+      border-radius:8px;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    .pp-secondary-button {
+      padding:10px 14px;
+      background:#edf4ff;
+      color:#155bd5;
+      border:0;
+      border-radius:8px;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    #pp-profile-tools input,
+    #pp-profile-tools textarea {
+      width:100%;
+      box-sizing:border-box;
+      padding:12px;
+      margin:6px 0 12px;
+      border:1px solid #dce3ef;
+      border-radius:8px;
+      font:14px Arial;
+    }
+
+    #pp-profile-tools label {
+      display:block;
+      color:#34445e;
+      font-size:12px;
+      font-weight:bold;
+    }
+
+    #pp-profile-tools textarea {
+      min-height:80px;
+      resize:vertical;
+    }
+
+    #pp-edit-form {
+      margin-top:18px;
+      padding-top:15px;
+      border-top:1px solid #e8edf5;
+    }
+
+    .pp-edit-actions {
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .pp-profile-note {
+      font-size:11px;
+      color:#758198;
+      line-height:1.5;
+      margin-top:10px;
     }
   `;
 
@@ -260,9 +381,7 @@ function setupAccounts() {
       <h3 id="pp-heading">Welcome back</h3>
 
       <form id="pp-form">
-
         <div id="pp-signup-fields" hidden>
-
           <label for="pp-firstname">First name *</label>
           <input id="pp-firstname" type="text"
             placeholder="Enter your first name"
@@ -289,7 +408,6 @@ function setupAccounts() {
           <label for="pp-bio">Short bio (optional)</label>
           <textarea id="pp-bio"
             placeholder="Tell us a little about yourself"></textarea>
-
         </div>
 
         <label for="pp-email">Email address *</label>
@@ -322,7 +440,6 @@ function setupAccounts() {
 
   document.body.appendChild(panel);
 
-  // Show or hide password
   panel.querySelectorAll("[data-password-toggle]").forEach(button => {
     button.addEventListener("click", () => {
       const passwordInput = document.getElementById(
@@ -363,6 +480,277 @@ function setupAccounts() {
     return client;
   }
 
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[character]);
+  }
+
+  function getProfilePhoto() {
+    try {
+      return localStorage.getItem(PROFILE_PHOTO_KEY) || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function applyProfilePhoto(photo) {
+    const avatar = document.querySelector(".profile-card .profile-avatar");
+
+    if (!avatar) return;
+
+    avatar.innerHTML = "";
+
+    if (photo) {
+      const image = document.createElement("img");
+      image.src = photo;
+      image.alt = "Profile picture";
+      image.style.width = "100%";
+      image.style.height = "100%";
+      image.style.objectFit = "cover";
+      image.style.borderRadius = "50%";
+      avatar.appendChild(image);
+    } else {
+      const metadata = currentUser?.user_metadata || {};
+      const name = metadata.first_name || metadata.username || currentUser?.email || "G";
+      avatar.textContent = name.charAt(0).toUpperCase();
+    }
+  }
+
+  function createProfileTools() {
+    let tools = document.getElementById("pp-profile-tools");
+
+    if (tools) return tools;
+
+    const profile = document.querySelector(".profile-card");
+    if (!profile) return null;
+
+    tools = document.createElement("div");
+    tools.id = "pp-profile-tools";
+
+    tools.innerHTML = `
+      <h3>Profile picture</h3>
+
+      <div class="pp-photo-area">
+        <div class="pp-photo-preview" id="pp-photo-preview">G</div>
+
+        <div>
+          <input type="file" id="pp-photo-input"
+            accept="image/*" hidden>
+
+          <button type="button" class="pp-action-button"
+            id="pp-upload-photo">Upload photo</button>
+
+          <button type="button" class="pp-secondary-button"
+            id="pp-remove-photo">Remove</button>
+        </div>
+      </div>
+
+      <p class="pp-profile-note">
+        Your photo is currently saved on this device and browser.
+      </p>
+
+      <button type="button" class="pp-action-button"
+        id="pp-edit-profile">Edit profile</button>
+
+      <form id="pp-edit-form" hidden>
+        <label for="pp-edit-firstname">First name</label>
+        <input id="pp-edit-firstname" type="text" required>
+
+        <label for="pp-edit-lastname">Last name</label>
+        <input id="pp-edit-lastname" type="text" required>
+
+        <label for="pp-edit-username">Username</label>
+        <input id="pp-edit-username" type="text" required>
+
+        <label for="pp-edit-dob">Date of birth</label>
+        <input id="pp-edit-dob" type="date">
+
+        <label for="pp-edit-country">Country</label>
+        <input id="pp-edit-country" type="text">
+
+        <label for="pp-edit-bio">Short bio</label>
+        <textarea id="pp-edit-bio"
+          placeholder="Tell us a little about yourself"></textarea>
+
+        <div class="pp-edit-actions">
+          <button type="submit" class="pp-action-button"
+            id="pp-save-profile">Save changes</button>
+
+          <button type="button" class="pp-secondary-button"
+            id="pp-cancel-edit">Cancel</button>
+        </div>
+      </form>
+    `;
+
+    const details = document.getElementById("pp-profile-details");
+
+    if (details) {
+      details.insertAdjacentElement("afterend", tools);
+    } else {
+      profile.insertAdjacentElement("afterend", tools);
+    }
+
+    const photoInput = tools.querySelector("#pp-photo-input");
+
+    tools.querySelector("#pp-upload-photo").addEventListener("click", () => {
+      if (!currentUser) {
+        toast("Please sign in before uploading a profile photo.");
+        return;
+      }
+
+      photoInput.click();
+    });
+
+    photoInput.addEventListener("change", async () => {
+      const file = photoInput.files?.[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        toast("Please select an image.");
+        photoInput.value = "";
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        toast("Please choose an image smaller than 5 MB.");
+        photoInput.value = "";
+        return;
+      }
+
+      try {
+        const image = new Image();
+        const imageURL = URL.createObjectURL(file);
+
+        image.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = 320;
+
+          canvas.width = size;
+          canvas.height = size;
+
+          const context = canvas.getContext("2d");
+          const scale = Math.max(size / image.width, size / image.height);
+          const width = image.width * scale;
+          const height = image.height * scale;
+
+          context.drawImage(
+            image,
+            (size - width) / 2,
+            (size - height) / 2,
+            width,
+            height
+          );
+
+          const photo = canvas.toDataURL("image/jpeg", 0.78);
+
+          try {
+            localStorage.setItem(PROFILE_PHOTO_KEY, photo);
+            updateAccountUI(currentUser);
+            toast("Profile picture updated.");
+          } catch {
+            toast("Could not save this picture. Try a smaller image.");
+          }
+
+          URL.revokeObjectURL(imageURL);
+          photoInput.value = "";
+        };
+
+        image.onerror = () => {
+          URL.revokeObjectURL(imageURL);
+          photoInput.value = "";
+          toast("Could not open that image.");
+        };
+
+        image.src = imageURL;
+      } catch {
+        toast("Could not process that image.");
+      }
+    });
+
+    tools.querySelector("#pp-remove-photo").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(PROFILE_PHOTO_KEY);
+      } catch {}
+
+      updateAccountUI(currentUser);
+      toast("Profile picture removed.");
+    });
+
+    tools.querySelector("#pp-edit-profile").addEventListener("click", () => {
+      if (!currentUser) {
+        toast("Please sign in to edit your profile.");
+        return;
+      }
+
+      const metadata = currentUser.user_metadata || {};
+
+      tools.querySelector("#pp-edit-firstname").value = metadata.first_name || "";
+      tools.querySelector("#pp-edit-lastname").value = metadata.last_name || "";
+      tools.querySelector("#pp-edit-username").value = metadata.username || "";
+      tools.querySelector("#pp-edit-dob").value = metadata.date_of_birth || "";
+      tools.querySelector("#pp-edit-country").value = metadata.country || "";
+      tools.querySelector("#pp-edit-bio").value = metadata.bio || "";
+
+      tools.querySelector("#pp-edit-form").hidden = false;
+    });
+
+    tools.querySelector("#pp-cancel-edit").addEventListener("click", () => {
+      tools.querySelector("#pp-edit-form").hidden = true;
+    });
+
+    tools.querySelector("#pp-edit-form").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (!currentUser) {
+        toast("Please sign in to edit your profile.");
+        return;
+      }
+
+      const saveButton = tools.querySelector("#pp-save-profile");
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving...";
+
+      const metadata = {
+        ...(currentUser.user_metadata || {}),
+        first_name: tools.querySelector("#pp-edit-firstname").value.trim(),
+        last_name: tools.querySelector("#pp-edit-lastname").value.trim(),
+        username: tools.querySelector("#pp-edit-username").value.trim(),
+        date_of_birth: tools.querySelector("#pp-edit-dob").value,
+        country: tools.querySelector("#pp-edit-country").value.trim(),
+        bio: tools.querySelector("#pp-edit-bio").value.trim()
+      };
+
+      metadata.full_name = [
+        metadata.first_name,
+        metadata.last_name
+      ].filter(Boolean).join(" ");
+
+      try {
+        const { data, error } = await getClient().auth.updateUser({
+          data: metadata
+        });
+
+        if (error) throw error;
+
+        updateAccountUI(data.user || currentUser);
+        tools.querySelector("#pp-edit-form").hidden = true;
+        toast("Your profile has been updated.");
+      } catch (error) {
+        toast(error.message || "Could not update your profile.");
+      }
+
+      saveButton.disabled = false;
+      saveButton.textContent = "Save changes";
+    });
+
+    return tools;
+  }
+
   function updateAccountUI(user) {
     currentUser = user || null;
 
@@ -392,7 +780,6 @@ function setupAccounts() {
       const heading = profile.querySelector("h2");
       const description = profile.querySelector("p");
       const badge = profile.querySelector(".pill");
-      const avatar = profile.querySelector(".profile-avatar");
 
       if (heading) heading.textContent = displayName;
 
@@ -403,7 +790,6 @@ function setupAccounts() {
       }
 
       if (badge) badge.textContent = user ? "ACCOUNT" : "PREVIEW";
-      if (avatar) avatar.textContent = initial;
 
       let details = document.getElementById("pp-profile-details");
 
@@ -415,31 +801,40 @@ function setupAccounts() {
 
       if (user) {
         details.innerHTML = `
-          <div><b>Full name:</b> ${escapeHTML(fullName || "Not provided")}</div>
+          <div><b>First name:</b> ${escapeHTML(firstName || "Not provided")}</div>
+          <div><b>Last name:</b> ${escapeHTML(lastName || "Not provided")}</div>
           <div><b>Username:</b> ${escapeHTML(username || "Not provided")}</div>
           <div><b>Email:</b> ${escapeHTML(user.email || "")}</div>
+          <div><b>Date of birth:</b> ${escapeHTML(metadata.date_of_birth || "Not provided")}</div>
           <div><b>Country:</b> ${escapeHTML(metadata.country || "Not provided")}</div>
           <div><b>Bio:</b> ${escapeHTML(metadata.bio || "No bio added")}</div>
-          <div style="margin-top:8px;color:#155bd5">
-            Your date of birth is private.
-          </div>
         `;
       } else {
         details.innerHTML = `
           Sign in or create an account to complete your profile.
         `;
       }
-    }
-  }
 
-  function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[character]);
+      const tools = createProfileTools();
+
+      if (tools) {
+        const preview = tools.querySelector("#pp-photo-preview");
+        const photo = getProfilePhoto();
+
+        preview.innerHTML = "";
+
+        if (photo) {
+          const image = document.createElement("img");
+          image.src = photo;
+          image.alt = "Profile picture";
+          preview.appendChild(image);
+        } else {
+          preview.textContent = initial;
+        }
+
+        applyProfilePhoto(photo);
+      }
+    }
   }
 
   function setSignupMode(enabled) {
@@ -544,10 +939,10 @@ function setupAccounts() {
               first_name: firstName,
               last_name: lastName,
               full_name: firstName + " " + lastName,
-              username: username,
+              username,
               date_of_birth: dob,
-              country: country,
-              bio: bio
+              country,
+              bio
             },
             emailRedirectTo:
               window.location.origin + window.location.pathname
@@ -606,9 +1001,8 @@ function setupAccounts() {
   }
 }
 
-// Start PipsPower
 function startPipsPower() {
-  showPage("home");
+  showPage(getSavedPage());
   setupAccounts();
 }
 
