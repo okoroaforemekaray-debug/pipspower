@@ -122,7 +122,7 @@ function renderPipsPowerNews() {
     empty.className = "muted";
     empty.textContent =
       pipsPowerNews.length
-        ? "No stories found in this category yet."
+        ? "No stories found in this category yet. Try Top stories to see all available news."
         : "No news articles are available right now.";
     list.appendChild(empty);
     return;
@@ -195,7 +195,9 @@ function setupPipsPowerNews() {
   const filters = newsPage.querySelectorAll(".filter");
 
   filters.forEach(button => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+
       filters.forEach(item => item.classList.remove("active"));
       button.classList.add("active");
 
