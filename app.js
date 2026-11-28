@@ -14,6 +14,10 @@ const LAST_PAGE_KEY = "pipspower_last_page";
 const PROFILE_PHOTO_KEY = "pipspower_profile_photo";
 
 function getSavedPage() {
+  const hashPage = window.location.hash.replace("#", "");
+
+  if (pages.includes(hashPage)) return hashPage;
+
   try {
     const saved = localStorage.getItem(LAST_PAGE_KEY);
     return pages.includes(saved) ? saved : "home";
@@ -29,6 +33,10 @@ function showPage(name) {
     localStorage.setItem(LAST_PAGE_KEY, name);
   } catch (error) {
     console.log("Could not save current page.");
+  }
+
+  if (window.location.hash !== "#" + name) {
+    history.replaceState(null, "", "#" + name);
   }
 
   document.querySelectorAll(".page").forEach(page => {
