@@ -92,17 +92,6 @@ document.addEventListener("click", event => {
     toast(course.dataset.course + " lessons coming soon.");
     return;
   }
-
-  const filter = target.closest(".filter");
-
-  if (filter) {
-    document.querySelectorAll(".filter").forEach(item => {
-      item.classList.remove("active");
-    });
-
-    filter.classList.add("active");
-    toast("News categories coming soon.");
-  }
 });
 
 function setupAccounts() {
